@@ -247,12 +247,12 @@
                             <TextBlock Text="APPLICATION SETTINGS" Style="{StaticResource SectionLabel}"/>
                             <TextBlock Text="About this installation" FontSize="18" FontWeight="SemiBold" Margin="0,7,0,18"/>
                             <TextBlock Text="VERSION" Style="{StaticResource SectionLabel}"/>
-                            <TextBlock Text="NEXORA 0.1.0 — Compatibility starter" FontSize="12" Margin="0,5,0,17"/>
+                            <TextBlock Text="NEXORA 0.2.0 — Subscription manager" FontSize="12" Margin="0,5,0,17"/>
                             <TextBlock Text="LOCAL DATA DIRECTORY" Style="{StaticResource SectionLabel}"/>
                             <TextBlock Text="%LOCALAPPDATA%\NEXORA" FontSize="12" Margin="0,5,0,17"/>
                             <TextBlock Text="COMPATIBILITY" Style="{StaticResource SectionLabel}"/>
                             <TextBlock x:Name="CompatibilityText" Text="Checking system…" Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,12"/>
-                            <StackPanel Orientation="Horizontal"><Button Content="Check updates" Click="CheckUpdates_Click" Margin="0,0,8,0"/><Button Content="Changelog" Click="ShowChangelog_Click" Margin="0,0,8,0"/><Button Content="About NEXORA" Click="ShowAbout_Click"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><Button Content="Diagnostics" Click="ShowDiagnostics_Click" Margin="0,0,8,0"/><Button Content="Check updates" Click="CheckUpdates_Click" Margin="0,0,8,0"/><Button Content="Changelog" Click="ShowChangelog_Click" Margin="0,0,8,0"/><Button Content="About NEXORA" Click="ShowAbout_Click"/></StackPanel>
                         </StackPanel>
                     </Grid>
                 </ScrollViewer>
@@ -260,7 +260,7 @@
                 <DockPanel Grid.Row="4" Margin="0,15,0,0">
                     <Border Height="1" Background="{DynamicResource BorderBrush}" DockPanel.Dock="Top" Margin="0,0,0,10"/>
                     <TextBlock Text="NEXORA  /  LOCAL-FIRST CONFIGURATION" Style="{StaticResource Muted}" FontSize="9"/>
-                    <TextBlock DockPanel.Dock="Right" Text="BUILD 0.1.0" Style="{StaticResource Muted}" FontSize="9"/>
+                    <TextBlock DockPanel.Dock="Right" Text="BUILD 0.2.0" Style="{StaticResource Muted}" FontSize="9"/>
                 </DockPanel>
             </Grid>
         </Border>
