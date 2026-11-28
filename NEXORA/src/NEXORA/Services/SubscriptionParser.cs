@@ -70,7 +70,7 @@ namespace NEXORA.Services
                 var rawSsr = uri.OriginalString.Substring(uri.Scheme.Length + 3).Split('#')[0].Split('?')[0];
                 var decodedSsr = TryDecodeBase64(rawSsr);
                 if (string.IsNullOrWhiteSpace(decodedSsr)) return false;
-                var ssrMatch = Regex.Match(decodedSsr, @"^(?<host>\\[[^\\]]+\\]|[^:]+):(?<port>\\d+):");
+                var ssrMatch = Regex.Match(decodedSsr, @"^(?<host>\[[^\]]+\]|[^:]+):(?<port>\d+):");
                 int ssrPort;
                 if (!ssrMatch.Success || !int.TryParse(ssrMatch.Groups["port"].Value, out ssrPort)) return false;
                 host = ssrMatch.Groups["host"].Value.Trim('[', ']');
@@ -88,7 +88,7 @@ namespace NEXORA.Services
                     var decodedSs = TryDecodeBase64(rawSs);
                     if (!string.IsNullOrWhiteSpace(decodedSs))
                     {
-                        var ssMatch = Regex.Match(decodedSs, @"^[^:]+:[^@]+@(?<host>\\[[^\\]]+\\]|[^:]+):(?<port>\\d+)");
+                        var ssMatch = Regex.Match(decodedSs, @"^[^:]+:[^@]+@(?<host>\[[^\]]+\]|[^:]+):(?<port>\d+)");
                         int ssPort;
                         if (ssMatch.Success && int.TryParse(ssMatch.Groups["port"].Value, out ssPort))
                         {
