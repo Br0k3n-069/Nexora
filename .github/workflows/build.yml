@@ -5,6 +5,7 @@ on:
     branches: [ main, nexora-update ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -15,3 +16,10 @@ jobs:
         uses: microsoft/setup-msbuild@v2
       - name: Build Release
         run: msbuild NEXORA/NEXORA.sln /m /p:Configuration=Release /p:Platform="Any CPU"
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXORA-Windows-Release
+          path: NEXORA/src/NEXORA/bin/Release/NEXORA.exe
+          if-no-files-found: error
+          retention-days: 14
