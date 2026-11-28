@@ -168,6 +168,7 @@
                                             <TextBlock Text="SOURCES" Style="{StaticResource SectionLabel}" Margin="0,0,0,9"/>
                                             <Button Content="Import config file..." HorizontalAlignment="Left" Click="ImportConfig_Click" Margin="0,0,0,8"/>
                                             <Button Content="Update selected" HorizontalAlignment="Left" Click="UpdateSubscription_Click" Margin="0,0,0,8"/>
+                                            <Button Content="Update all" HorizontalAlignment="Left" Click="UpdateAllSubscriptions_Click" Margin="0,0,0,8"/>
                                             <Button Content="Remove selected" HorizontalAlignment="Left" Click="RemoveSubscription_Click"/>
                                         </StackPanel>
                                         <ListBox x:Name="SubscriptionsList" Margin="0,12,0,0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" SelectionChanged="SubscriptionsList_SelectionChanged" DisplayMemberPath="Name"/>
