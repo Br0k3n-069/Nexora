@@ -87,10 +87,10 @@ namespace NEXORA.Services
 
                 var isAmnezia = Regex.IsMatch(text, @"(?im)^\s*(Jc|Jmin|Jmax|S1|S2|H1|H2|H3|H4)\s*=");
                 protocol = isAmnezia ? "AmneziaWG" : "WireGuard";
-                var endpoint = Regex.Match(text, @"(?im)^\s*Endpoint\s*=\s*([^:#\s]+)(?::(\d+))?");
+                var endpoint = Regex.Match(text, @"(?im)^\s*Endpoint\s*=\s*(\[[^\]]+\]|[^:\s]+)(?::(\d+))?");
                 if (endpoint.Success)
                 {
-                    host = endpoint.Groups[1].Value;
+                    host = endpoint.Groups[1].Value.Trim('[', ']');
                     int.TryParse(endpoint.Groups[2].Value, out port);
                 }
             }
