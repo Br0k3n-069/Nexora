@@ -54,8 +54,17 @@ namespace NEXORA.Services
             var serializer = new DataContractJsonSerializer(typeof(SubscriptionSource[]));
             var temp = _path + ".tmp";
             using (var stream = File.Create(temp)) serializer.WriteObject(stream, Sources.ToArray());
-            if (File.Exists(_path)) File.Delete(_path);
-            File.Move(temp, _path);
+            if (File.Exists(_path))
+            {
+                var backup = _path + ".bak";
+                if (File.Exists(backup)) File.Delete(backup);
+                File.Replace(temp, _path, backup);
+                if (File.Exists(backup)) File.Delete(backup);
+            }
+            else
+            {
+                File.Move(temp, _path);
+            }
         }
 
         public void AddSource(SubscriptionSource source)
