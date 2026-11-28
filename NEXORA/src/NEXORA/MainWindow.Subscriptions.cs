@@ -116,8 +116,10 @@ namespace NEXORA
         private void SubscriptionsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             var source = SubscriptionsList.SelectedItem as SubscriptionSource;
-            SubscriptionNodesList.ItemsSource = source == null ? (object)_subscriptionStore.Nodes :
-                _subscriptionStore.Nodes.Where(n => n.SourceId == source.Id).ToList();
+            if (source == null)
+                SubscriptionNodesList.ItemsSource = _subscriptionStore.Nodes;
+            else
+                SubscriptionNodesList.ItemsSource = _subscriptionStore.Nodes.Where(n => n.SourceId == source.Id).ToList();
             if (source != null)
                 SubscriptionStatusText.Text = source.Nodes.Count + " nodes · " +
                     (source.LastUpdatedAt.HasValue ? source.LastUpdatedAt.Value.ToLocalTime().ToString("g") : "Not refreshed yet");
