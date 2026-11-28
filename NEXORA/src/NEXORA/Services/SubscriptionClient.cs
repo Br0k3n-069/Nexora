@@ -79,6 +79,11 @@ namespace NEXORA.Services
                 }
             }
 
+            var configFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NEXORA", "Configs");
+            Directory.CreateDirectory(configFolder);
+            var storedPath = Path.Combine(configFolder, Guid.NewGuid().ToString("N") + ext);
+            File.Copy(path, storedPath, false);
+
             return new ServerNode
             {
                 Name = Path.GetFileNameWithoutExtension(path),
@@ -86,7 +91,7 @@ namespace NEXORA.Services
                 Host = host,
                 Port = port,
                 SourceId = sourceId,
-                ConfigFile = path
+                ConfigFile = storedPath
             };
         }
     }
