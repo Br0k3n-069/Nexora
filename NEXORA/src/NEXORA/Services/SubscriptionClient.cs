@@ -64,7 +64,7 @@ namespace NEXORA.Services
             if (ext == ".ovpn")
             {
                 var hasRemote = Regex.IsMatch(text, @"(?im)^\s*remote\s+[^\s#]+");
-                var hasClientOrDevice = Regex.IsMatch(text, @"(?im)^\s*(client|dev)\s+?[^\s#]*");
+                var hasClientOrDevice = Regex.IsMatch(text, @"(?im)^\s*(?:client\b|dev\s+\S+)");
                 if (!hasRemote || !hasClientOrDevice)
                     throw new InvalidDataException("This does not look like a valid OpenVPN profile: a remote server and client/dev directive are required.");
 
