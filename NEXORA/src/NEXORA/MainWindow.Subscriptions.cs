@@ -32,6 +32,7 @@ namespace NEXORA
                 var source = new SubscriptionSource { Url = url, Name = GetSourceName(url) };
                 var data = await _subscriptionClient.DownloadAsync(url);
                 source.Nodes = SubscriptionParser.ParseText(data, source.Id);
+                source.LastUpdatedAt = DateTime.UtcNow;
                 if (source.Nodes.Count == 0)
                 {
                     MessageBox.Show(this, "No supported server links were found in this response.", "NEXORA", MessageBoxButton.OK, MessageBoxImage.Information);
