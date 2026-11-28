@@ -409,7 +409,7 @@ namespace NEXORA
 
         private void ShowChangelog_Click(object sender, RoutedEventArgs e)
         {
-            ShowInfoWindow("NEXORA changelog", "NEXORA 0.2.0\n- Added local subscription manager\n- Added URL subscription import and manual refresh\n- Added config-file import records for OpenVPN and WireGuard / AmneziaWG\n- Added link and JSON export with preview\n- Added page fade transitions and reduced-motion setting\n- Added GitHub release checker\n\nImportant: VPN tunnel backends are not included in this build.");
+            ShowInfoWindow("NEXORA changelog", "NEXORA 0.2.0\n- Added local subscription manager and update-all action\n- Added URL subscription import and manual refresh\n- Added validated config-file import for OpenVPN and WireGuard / AmneziaWG\n- Added link and JSON export with preview\n- Added page fade transitions and reduced-motion setting\n- Added notifications, diagnostics and GitHub release checker\n- Added complete Release artifact packaging\n\nImportant: VPN tunnel backends are not included in this build.");
         }
 
         private void ShowAbout_Click(object sender, RoutedEventArgs e)
