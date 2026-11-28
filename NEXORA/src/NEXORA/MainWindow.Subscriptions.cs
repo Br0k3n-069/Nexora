@@ -22,6 +22,53 @@ namespace NEXORA
             AddSubscriptionAsync();
         }
 
+        private void OpenNotifications_Click(object sender, RoutedEventArgs e)
+        {
+            var window = new Window
+            {
+                Owner = this, Title = "NEXORA notifications", Width = 560, Height = 470,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Background = new SolidColorBrush(Color.FromRgb(22, 28, 31)),
+                Foreground = Brushes.White
+            };
+            var root = new DockPanel { Margin = new Thickness(16) };
+            var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+            var markRead = new Button { Content = "Mark all read", Margin = new Thickness(0, 0, 8, 0) };
+            markRead.Click += (s, args) => { _notificationStore.MarkAllRead(); RefreshNotificationButton(); };
+            var clear = new Button { Content = "Clear all", Margin = new Thickness(0, 0, 8, 0) };
+            clear.Click += (s, args) => { _notificationStore.Clear(); RefreshNotificationButton(); };
+            var close = new Button { Content = "Close" };
+            close.Click += (s, args) => window.Close();
+            actions.Children.Add(markRead); actions.Children.Add(clear); actions.Children.Add(close);
+            DockPanel.SetDock(actions, Dock.Bottom);
+            root.Children.Add(actions);
+            var list = new ListBox
+            {
+                ItemsSource = _notificationStore.Items,
+                DisplayMemberPath = "DisplayText",
+                Background = Brushes.Transparent,
+                Foreground = Brushes.White,
+                BorderThickness = new Thickness(0),
+                Margin = new Thickness(0, 0, 0, 14)
+            };
+            root.Children.Add(list);
+            window.Content = root;
+            window.ShowDialog();
+        }
+
+        private void RefreshNotificationButton()
+        {
+            if (NotificationButton == null || _notificationStore == null) return;
+            var count = _notificationStore.UnreadCount;
+            NotificationButton.Content = count > 0 ? "Notifications (" + count + ")" : "Notifications";
+        }
+
+        private void AddNotification(string title, string message)
+        {
+            _notificationStore.Add(title, message);
+            RefreshNotificationButton();
+        }
+
         private async void AddSubscriptionAsync()
         {
             var url = SubscriptionUrlBox.Text.Trim();
@@ -39,6 +86,7 @@ namespace NEXORA
                     return;
                 }
                 _subscriptionStore.AddSource(source);
+                AddNotification("Subscription added", source.Name + " · " + source.Nodes.Count + " nodes imported.");
                 SubscriptionUrlBox.Clear();
                 SubscriptionsList.SelectedItem = source;
                 SubscriptionStatusText.Text = "Imported " + source.Nodes.Count + " nodes.";
@@ -46,6 +94,7 @@ namespace NEXORA
             catch (Exception ex)
             {
                 SubscriptionStatusText.Text = "Import failed.";
+                AddNotification("Subscription import failed", ex.Message);
                 MessageBox.Show(this, ex.Message, "Subscription import", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
@@ -61,6 +110,7 @@ namespace NEXORA
                 var nodes = SubscriptionParser.ParseText(data, source.Id);
                 if (nodes.Count == 0) throw new InvalidOperationException("No supported server links found.");
                 _subscriptionStore.ReplaceNodes(source, nodes);
+                AddNotification("Subscription updated", source.Name + " · " + nodes.Count + " nodes.");
                 SubscriptionsList.Items.Refresh();
                 SubscriptionNodesList.ItemsSource = _subscriptionStore.Nodes.Where(n => n.SourceId == source.Id).ToList();
                 SubscriptionStatusText.Text = "Updated " + nodes.Count + " nodes.";
@@ -69,6 +119,7 @@ namespace NEXORA
             {
                 source.LastError = ex.Message;
                 _subscriptionStore.Save();
+                AddNotification("Subscription update failed", source.Name + " · " + ex.Message);
                 SubscriptionStatusText.Text = "Update failed: " + ex.Message;
                 MessageBox.Show(this, ex.Message, "Subscription update", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
@@ -100,6 +151,7 @@ namespace NEXORA
                 return;
             }
             _subscriptionStore.AddSource(source);
+            AddNotification("Configurations imported", source.Nodes.Count + " local configuration(s) imported.");
             SubscriptionsList.SelectedItem = source;
             SubscriptionStatusText.Text = "Imported " + source.Nodes.Count + " configuration(s).";
         }
@@ -110,6 +162,7 @@ namespace NEXORA
             if (source == null) return;
             if (MessageBox.Show(this, "Remove this source and all its nodes?", "NEXORA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             _subscriptionStore.RemoveSource(source);
+            AddNotification("Subscription removed", source.Name + " and its imported nodes were removed.");
             SubscriptionNodesList.ItemsSource = _subscriptionStore.Nodes;
             SubscriptionStatusText.Text = "Source removed.";
         }
