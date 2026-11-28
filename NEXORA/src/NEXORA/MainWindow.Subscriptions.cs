@@ -286,6 +286,81 @@ namespace NEXORA
             }
         }
 
+        private void ShowDiagnostics_Click(object sender, RoutedEventArgs e)
+        {
+            var appFolder = AppDomain.CurrentDomain.BaseDirectory;
+            var dataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NEXORA");
+            var engineFolder = Path.Combine(appFolder, "engines");
+            var candidates = new[]
+            {
+                Path.Combine(engineFolder, "sing-box.exe"),
+                Path.Combine(engineFolder, "xray.exe"),
+                Path.Combine(engineFolder, "openvpn.exe"),
+                Path.Combine(engineFolder, "wireguard.exe"),
+                Path.Combine(engineFolder, "awg.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "OpenVPN", "bin", "openvpn.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WireGuard", "wireguard.exe")
+            };
+
+            var report = new StringBuilder();
+            report.AppendLine("NEXORA diagnostics");
+            report.AppendLine("Application version: 0.2.0");
+            report.AppendLine("Operating system: " + Environment.OSVersion.VersionString);
+            report.AppendLine("Process architecture: " + (Environment.Is64BitProcess ? "64-bit" : "32-bit"));
+            report.AppendLine("OS architecture: " + (Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit"));
+            report.AppendLine("CLR: " + Environment.Version);
+            report.AppendLine("Application folder: " + appFolder);
+            report.AppendLine("Local data folder: " + dataFolder);
+            report.AppendLine();
+            report.AppendLine("External engine discovery (presence only; no executable is launched):");
+
+            var found = 0;
+            foreach (var candidate in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                var exists = File.Exists(candidate);
+                if (exists) found++;
+                report.AppendLine((exists ? "[FOUND] " : "[MISSING] ") + candidate);
+            }
+
+            report.AppendLine();
+            report.AppendLine("Detected engine binaries: " + found);
+            report.AppendLine("Tunnel status: NOT CONFIGURED");
+            report.AppendLine("This build does not start a VPN tunnel. A detected executable is not proof of a working or compatible backend.");
+            report.AppendLine("Do not share this report publicly without reviewing local paths.");
+
+            var window = new Window
+            {
+                Owner = this, Title = "NEXORA diagnostics", Width = 760, Height = 560,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Background = new SolidColorBrush(Color.FromRgb(22, 28, 31)),
+                Foreground = Brushes.White
+            };
+            var panel = new DockPanel { Margin = new Thickness(16) };
+            var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+            var close = new Button { Content = "Close", MinWidth = 85, Margin = new Thickness(0, 0, 8, 0) };
+            close.Click += (s, args) => window.Close();
+            var copy = new Button { Content = "Copy report", MinWidth = 100 };
+            copy.Click += (s, args) =>
+            {
+                Clipboard.SetText(report.ToString());
+                MessageBox.Show(window, "Diagnostics copied to clipboard.", "NEXORA", MessageBoxButton.OK, MessageBoxImage.Information);
+            };
+            actions.Children.Add(close);
+            actions.Children.Add(copy);
+            DockPanel.SetDock(actions, Dock.Bottom);
+            panel.Children.Add(actions);
+            panel.Children.Add(new TextBox
+            {
+                Text = report.ToString(), IsReadOnly = true, AcceptsReturn = true,
+                TextWrapping = TextWrapping.NoWrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+                Background = Brushes.Transparent, Foreground = Brushes.White,
+                BorderThickness = new Thickness(0), FontFamily = new FontFamily("Consolas")
+            });
+            window.Content = panel;
+            window.ShowDialog();
+        }
+
         private void ShowChangelog_Click(object sender, RoutedEventArgs e)
         {
             ShowInfoWindow("NEXORA changelog", "NEXORA 0.2.0\n- Added local subscription manager\n- Added URL subscription import and manual refresh\n- Added config-file import records for OpenVPN and WireGuard / AmneziaWG\n- Added link and JSON export with preview\n- Added page fade transitions and reduced-motion setting\n- Added GitHub release checker\n\nImportant: VPN tunnel backends are not included in this build.");
