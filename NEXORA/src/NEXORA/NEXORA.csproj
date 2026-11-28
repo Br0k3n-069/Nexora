@@ -61,6 +61,7 @@
     <Compile Include="Services\DemoConnectionEngine.cs" />
     <Compile Include="Services\SubscriptionParser.cs" />
     <Compile Include="Services\SubscriptionStore.cs" />
+    <Compile Include="Services\NotificationStore.cs" />
     <Compile Include="Services\SubscriptionClient.cs" />
     <Compile Include="Services\SubscriptionExporter.cs" />
     <Compile Include="MainWindow.Subscriptions.cs" />
