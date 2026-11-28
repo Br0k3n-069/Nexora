@@ -16,10 +16,15 @@ jobs:
         uses: microsoft/setup-msbuild@v2
       - name: Build Release
         run: msbuild NEXORA/NEXORA.sln /m /p:Configuration=Release /p:Platform="Any CPU"
+      - name: Verify Release output
+        shell: pwsh
+        run: |
+          $exe = "NEXORA/src/NEXORA/bin/Release/NEXORA.exe"
+          if (!(Test-Path $exe)) { throw "Release executable was not produced: $exe" }
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: NEXORA-Windows-Release
-          path: NEXORA/src/NEXORA/bin/Release/NEXORA.exe
+          path: NEXORA/src/NEXORA/bin/Release/*
           if-no-files-found: error
           retention-days: 14
