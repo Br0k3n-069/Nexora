@@ -136,24 +136,38 @@ namespace NEXORA
             if (dialog.ShowDialog(this) != true) return;
 
             var source = new SubscriptionSource { Name = "Local import " + DateTime.Now.ToString("yyyy-MM-dd") };
-            foreach (var path in dialog.FileNames)
+            try
             {
-                var ext = Path.GetExtension(path).ToLowerInvariant();
-                if (ext == ".txt" || ext == ".json")
-                    source.Nodes.AddRange(SubscriptionParser.ParseText(_subscriptionClient.ReadConfigFile(path), source.Id));
-                else
-                    source.Nodes.Add(_subscriptionClient.ImportConfigFile(path, source.Id));
-            }
+                foreach (var path in dialog.FileNames)
+                {
+                    var ext = Path.GetExtension(path).ToLowerInvariant();
+                    if (ext == ".txt" || ext == ".json")
+                        source.Nodes.AddRange(SubscriptionParser.ParseText(_subscriptionClient.ReadConfigFile(path), source.Id));
+                    else
+                        source.Nodes.Add(_subscriptionClient.ImportConfigFile(path, source.Id));
+                }
 
-            if (source.Nodes.Count == 0)
-            {
-                MessageBox.Show(this, "No supported configuration was found.", "NEXORA", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
+                if (source.Nodes.Count == 0)
+                {
+                    MessageBox.Show(this, "No supported configuration was found.", "NEXORA", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+
+                _subscriptionStore.AddSource(source);
+                AddNotification("Configurations imported", source.Nodes.Count + " local configuration(s) imported.");
+                SubscriptionsList.SelectedItem = source;
+                SubscriptionStatusText.Text = "Imported " + source.Nodes.Count + " configuration(s).";
             }
-            _subscriptionStore.AddSource(source);
-            AddNotification("Configurations imported", source.Nodes.Count + " local configuration(s) imported.");
-            SubscriptionsList.SelectedItem = source;
-            SubscriptionStatusText.Text = "Imported " + source.Nodes.Count + " configuration(s).";
+            catch (Exception ex)
+            {
+                foreach (var node in source.Nodes.Where(n => !string.IsNullOrWhiteSpace(n.ConfigFile)))
+                {
+                    try { if (File.Exists(node.ConfigFile)) File.Delete(node.ConfigFile); }
+                    catch { /* Keep the original import error visible. */ }
+                }
+                MessageBox.Show(this, "Import failed: " + ex.Message, "Configuration import", MessageBoxButton.OK, MessageBoxImage.Warning);
+                SubscriptionStatusText.Text = "Configuration import failed.";
+            }
         }
 
         private void RemoveSubscription_Click(object sender, RoutedEventArgs e)
