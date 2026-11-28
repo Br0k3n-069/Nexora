@@ -18,20 +18,21 @@ Modern .NET 10 is not supported on Windows 7. The application targets .NET Frame
 3. Open `NEXORA.sln`.
 4. Select Release / Any CPU and build the solution.
 
-The GitHub Actions workflow builds the solution on a Windows runner and uploads the complete Release output folder as a short-lived build artifact when the build succeeds.
+The GitHub Actions workflow builds the solution on a Windows runner, verifies that the Release executable exists, and uploads the complete Release output folder as a short-lived build artifact when the build succeeds.
 
 ## Included in 0.2.0
 
 - Graphite WPF shell and compact navigation
 - Local profile persistence in `%LOCALAPPDATA%\NEXORA`
 - Subscription source manager with local persistence
-- HTTP(S) subscription download and manual refresh
+- HTTP(S) subscription download, manual refresh and sequential update-all action
 - URI parsing for VLESS, VMess, Trojan, Shadowsocks, ShadowsocksR, Hysteria and Hysteria2
 - Local file import records for OpenVPN (`.ovpn`) and WireGuard / AmneziaWG (`.conf`), copied into the app's local configuration folder
 - Text/JSON preview and local export
 - Local notification center with unread count and subscription import/update alerts
 - Fade page transitions, animation presets and reduced-motion toggle
 - About, changelog, GitHub Releases checker and a local diagnostics report (engine presence only)
+- Release metadata and full-folder build artifact
 
 ## Important backend status
 
