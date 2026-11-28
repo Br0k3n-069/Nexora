@@ -18,7 +18,7 @@ Modern .NET 10 is not supported on Windows 7. The application targets .NET Frame
 3. Open `NEXORA.sln`.
 4. Select Release / Any CPU and build the solution.
 
-The GitHub Actions workflow builds the solution on a Windows runner and uploads the Release executable as a short-lived build artifact when the build succeeds.
+The GitHub Actions workflow builds the solution on a Windows runner and uploads the complete Release output folder as a short-lived build artifact when the build succeeds.
 
 ## Included in 0.2.0
 
@@ -31,11 +31,13 @@ The GitHub Actions workflow builds the solution on a Windows runner and uploads 
 - Text/JSON preview and local export
 - Local notification center with unread count and subscription import/update alerts
 - Fade page transitions, animation presets and reduced-motion toggle
-- About, changelog and GitHub Releases checker
+- About, changelog, GitHub Releases checker and a local diagnostics report (engine presence only)
 
 ## Important backend status
 
 **This version does not establish VPN tunnels.** The connection engine remains a deliberate `DemoConnectionEngine` placeholder. Imported configuration records and parsed server URIs are not proof that a protocol can connect. OpenVPN, WireGuard and AmneziaWG files are currently registered as local configuration references; protocol-specific validation, process/service management, routing, DNS handling, kill switch, and real tunnel backends still need implementation and platform testing.
+
+The Settings diagnostics report checks for known engine executable files without launching them. Detection only reports file presence; it does not validate versions, signatures, configuration, privileges, or tunnel operation.
 
 A real integration should use separately versioned and verified backends, validate configuration before launch, report actual process/tunnel state, and never display Connected until the backend confirms it.
 
