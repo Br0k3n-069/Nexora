@@ -16,6 +16,7 @@ namespace NEXORA
     {
         private readonly ProfileStore _profileStore = new ProfileStore();
         private readonly SubscriptionStore _subscriptionStore = new SubscriptionStore();
+        private readonly NotificationStore _notificationStore = new NotificationStore();
         private readonly DemoConnectionEngine _connectionEngine = new DemoConnectionEngine();
         private readonly System.Collections.ObjectModel.ObservableCollection<Profile> _profiles;
 
@@ -29,6 +30,7 @@ namespace NEXORA
             ProfilesList.ItemsSource = _profiles;
             SubscriptionsList.ItemsSource = _subscriptionStore.Sources;
             SubscriptionNodesList.ItemsSource = _subscriptionStore.Nodes;
+            RefreshNotificationButton();
 
             _pages = new Dictionary<string, FrameworkElement>
             {
