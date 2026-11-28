@@ -125,6 +125,52 @@ namespace NEXORA
             }
         }
 
+        private async void UpdateAllSubscriptions_Click(object sender, RoutedEventArgs e)
+        {
+            var sources = _subscriptionStore.Sources
+                .Where(source => !string.IsNullOrWhiteSpace(source.Url))
+                .ToList();
+            if (sources.Count == 0)
+            {
+                MessageBox.Show(this, "There are no URL subscriptions to update.", "NEXORA", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var updated = 0;
+            var failed = 0;
+            SubscriptionStatusText.Text = "Updating " + sources.Count + " subscription(s)...";
+
+            foreach (var source in sources)
+            {
+                try
+                {
+                    var data = await _subscriptionClient.DownloadAsync(source.Url);
+                    var nodes = SubscriptionParser.ParseText(data, source.Id);
+                    if (nodes.Count == 0)
+                        throw new InvalidOperationException("No supported server links found in the response.");
+
+                    _subscriptionStore.ReplaceNodes(source, nodes);
+                    updated++;
+                }
+                catch (Exception ex)
+                {
+                    source.LastError = ex.Message;
+                    _subscriptionStore.Save();
+                    failed++;
+                }
+            }
+
+            SubscriptionsList.Items.Refresh();
+            var summary = "Updated: " + updated + "; failed: " + failed + ".";
+            SubscriptionStatusText.Text = summary;
+            AddNotification("Subscription refresh finished", summary);
+            if (SubscriptionsList.SelectedItem is SubscriptionSource selected)
+                SubscriptionNodesList.ItemsSource = _subscriptionStore.Nodes.Where(node => node.SourceId == selected.Id).ToList();
+
+            MessageBox.Show(this, summary, "NEXORA subscription refresh", MessageBoxButton.OK,
+                failed == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        }
+
         private void ImportConfig_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new OpenFileDialog
