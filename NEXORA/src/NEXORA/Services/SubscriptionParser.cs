@@ -65,6 +65,41 @@ namespace NEXORA.Services
             var name = Uri.UnescapeDataString(uri.Fragment.TrimStart('#'));
             if (string.IsNullOrWhiteSpace(name)) name = host;
 
+            if (scheme == "ssr")
+            {
+                var rawSsr = uri.OriginalString.Substring(uri.Scheme.Length + 3).Split('#')[0].Split('?')[0];
+                var decodedSsr = TryDecodeBase64(rawSsr);
+                if (string.IsNullOrWhiteSpace(decodedSsr)) return false;
+                var ssrMatch = Regex.Match(decodedSsr, @"^(?<host>\\[[^\\]]+\\]|[^:]+):(?<port>\\d+):");
+                int ssrPort;
+                if (!ssrMatch.Success || !int.TryParse(ssrMatch.Groups["port"].Value, out ssrPort)) return false;
+                host = ssrMatch.Groups["host"].Value.Trim('[', ']');
+                port = ssrPort;
+                if (string.IsNullOrWhiteSpace(name) || name == uri.Host) name = host;
+                node = new ServerNode { Name = name, Protocol = "ShadowsocksR", Host = host, Port = port, SourceId = sourceId, Uri = value.Trim() };
+                return true;
+            }
+
+            if (scheme == "ss")
+            {
+                var rawSs = uri.OriginalString.Substring(uri.Scheme.Length + 3).Split('#')[0].Split('?')[0];
+                if (rawSs.IndexOf('@') < 0)
+                {
+                    var decodedSs = TryDecodeBase64(rawSs);
+                    if (!string.IsNullOrWhiteSpace(decodedSs))
+                    {
+                        var ssMatch = Regex.Match(decodedSs, @"^[^:]+:[^@]+@(?<host>\\[[^\\]]+\\]|[^:]+):(?<port>\\d+)");
+                        int ssPort;
+                        if (ssMatch.Success && int.TryParse(ssMatch.Groups["port"].Value, out ssPort))
+                        {
+                            host = ssMatch.Groups["host"].Value.Trim('[', ']');
+                            port = ssPort;
+                            if (string.IsNullOrWhiteSpace(name) || name == uri.Host) name = host;
+                        }
+                    }
+                }
+            }
+
             if (scheme == "vmess")
             {
                 var payload = uri.OriginalString.Substring("vmess://".Length).Split('?')[0].Split('#')[0];
