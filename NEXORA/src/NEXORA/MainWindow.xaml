@@ -80,9 +80,12 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <DockPanel Grid.Row="0" LastChildFill="True">
-                    <Border DockPanel.Dock="Right" Background="#FF20282C" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="9,6" VerticalAlignment="Center">
-                        <TextBlock x:Name="OsBadge" Text="Detecting system" FontSize="10" Foreground="{DynamicResource MutedBrush}"/>
-                    </Border>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="NotificationButton" Content="Notifications" Click="OpenNotifications_Click" Margin="0,0,10,0" Padding="10,6"/>
+                        <Border Background="#FF20282C" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="9,6">
+                            <TextBlock x:Name="OsBadge" Text="Detecting system" FontSize="10" Foreground="{DynamicResource MutedBrush}"/>
+                        </Border>
+                    </StackPanel>
                     <StackPanel>
                         <TextBlock x:Name="PageTitle" Text="Overview" Style="{StaticResource PageHeading}"/>
                         <TextBlock x:Name="PageSubtitle" Text="System status and quick access" Style="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0"/>
